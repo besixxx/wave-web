@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>องค์การสงเคราะห์ทหารผ่านศึก (อผศ.) และดอกป๊อปปี้บาน</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* หน้ากากปุ่มกดเพื่อปลดล็อกเสียง */
+        #overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 77, 64, 0.98);
+            z-index: 9999; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; color: white;
+            transition: 0.5s;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-image: linear-gradient(rgba(255, 255, 255, 0.85), rgba(197, 233, 205, 0.85)), 
+                              url('bg.jpg'); 
+            background-attachment: fixed;
+            background-size: cover;
+            background-position: center;
+            padding-bottom: 100px; /* เว้นที่ให้แถบคอนโทรลเลอร์ */
+        }
+        
+        header {
+            background-color: rgba(0, 77, 64, 0.95);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        header img {
+            max-width: 700px;
+            width: 100%;
+            height: auto;
+            margin-bottom: 30px;
+        }
+
+        nav {
+            background: rgba(0, 105, 92, 0.9);
+            padding: 15px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav a {
+            color: white;
+            margin: 0 20px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.3s;
+            display: inline-block;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        
+        .content-left { text-align: left; }
+
+        h2 {
+            color: #004d40;
+            border-left: 10px solid #004d40;
+            padding-left: 15px;
+            margin-top: 40px;
+            text-align: left;
+        }
+
+        .poppy-image {
+            max-width: 200px;
+            width: 100%;
+            height: auto;
+            margin: 20px auto;
+            display: block;
+            filter: drop-shadow(0 5px 15px rgba(211, 47, 47, 0.4));
+        }
+
+        .donation-box {
+            background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 100%);
+            border: 2px solid #004d40;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .btn-donate {
+            display: inline-block;
+            padding: 12px 25px;
+            background: #d32f2f;
+            color: white;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            background: #263238;
+            color: white;
+            margin-top: 50px;
+        }
+
+        /* แถบควบคุมเพลงแบบไดนามิก ขวาล่าง */
+        .audio-controller {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 77, 64, 0.9);
+            padding: 15px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            z-index: 2000;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .audio-controller button {
+            background: #d32f2f;
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .audio-controller input[type="range"] {
+            cursor: pointer;
+            accent-color: #ffeb3b;
+            width: 100px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="overlay">
+    <img src="logo.jpg" style="width:250px; margin-bottom:20px; border-radius:10px;">
+    <h1 style="font-size: 24px;">ยินดีต้อนรับสู่เว็บไซต์</h1>
+    <p>คลิกปุ่มด้านล่างเพื่อเข้าชมเนื้อหา</p>
+    <button onclick="startSite()" style="padding:15px 40px; font-size:20px; cursor:pointer; background:#d32f2f; color:white; border:none; border-radius:50px; font-family:'Sarabun'; font-weight:bold; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">เข้าสู่เว็บไซต์</button>
+</div>
+
+<div class="audio-controller" id="musicBar" style="display: none;">
+    <button id="playPauseBtn" onclick="togglePlay()">⏸</button>
+    <div style="font-size: 14px;">Volume:</div>
+    <input type="range" id="volumeControl" min="0" max="1" step="0.1" value="1" oninput="changeVolume(this.value)">
+    <audio id="bgMusic" loop>
+        <source src="song.mp3" type="audio/mpeg">
+    </audio>
+</div>
+
+<header>
+    <img src="logo.jpg" alt="อผศ." width="700" height="150">
+    <h1>องค์การสงเคราะห์ทหารผ่านศึก</h1>
+    <h3>ในพระบรมราชูปถัมภ์</h3>
+</header>
+
+<nav>
+    <a href="#history">ประวัติความเป็นมา</a>
+    <a href="#donation">บริจาคเงิน</a>
+</nav>
+
+<div class="container">
+    <img src="bg.jpg" alt="ดอกป๊อปปี้" class="poppy-image">
+    <p style="color: #d32f2f; font-weight: bold;">"ดอกป๊อปปี้" สัญลักษณ์แทนความกล้าหาญและการเสียสละของทหารผ่านศึก</p>
+
+    <section id="history" class="content-left">
+        <h2>1. ประวัติความเป็นมา</h2>
+        <p>
+            ภายหลังสงครามโลกครั้งที่ 2 (สงครามมหาเอเชียบูรพา) สิ้นสุดลง... ทหารไทยที่ได้ปฏิบัติหน้าที่ในการรบได้รับความเดือดร้อนจากการถูกปลดประจำการอย่างกะทันหัน
+        </p>
+        <p>
+            รัฐบาลโดย <strong>พลเรือตรี ถวัลย์ ธำรงนาวาสวัสดิ์</strong> นายกรัฐมนตรีในขณะนั้น จึงได้ริเริ่มจัดตั้งหน่วยงานขึ้นเพื่อดูแล โดยมีการประกาศใช้ <strong>พระราชบัญญัติจัดตั้งองค์การสงเคราะห์ทหารผ่านศึก (อผศ.)</strong> เมื่อวันที่ <strong>3 กุมภาพันธ์ พ.ศ. 2491</strong> เพื่อเป็นหน่วยงานถาวรในการทำหน้าที่สงเคราะห์และเชิดชูเกียรติทหารผ่านศึกโดยเฉพาะ ทำให้วันที่ 3 กุมภาพันธ์ของทุกปี กลายเป็น "วันทหารผ่านศึก" จนถึงปัจจุบัน
+        </p>
+    </section>
+
+    <section id="donation" class="content-left">
+        <h2>2. บริจาคเงินช่วยเหลือ</h2>
+        <div class="donation-box">
+            <h3>มูลนิธิสงเคราะห์ครอบครัวทหารผ่านศึก</h3>
+            <p>ร่วมส่งต่อกำลังใจและสวัสดิการให้แก่ผู้เสียสละเพื่อชาติ</p>
+            <div style="font-size: 1.2em; margin: 15px 0;">
+                <p><strong>ธนาคารกสิกรไทย</strong></p>
+                <p style="color: #004d40; font-weight: bold; font-size: 1.5em;">029-2-71777-6</p>
+                <p>ชื่อบัญชี: มูลนิธิสงเคราะห์ครอบครัวทหารผ่านศึก</p>
+            </div>
+            <a href="https://www.ffwv.or.th/" target="_blank" class="btn-donate">คลิกเพื่อดูรายละเอียดการบริจาค</a>
+        </div>
+    </section>
+</div>
+
+<footer>
+    <p>&copy; 2026 จัดทำโดย นาย วีรภัทร อ่องสุข อ้างอิงข้อมูลจาก <a href="https://thaiveterans.mod.go.th/" target="_blank" style="color: #4db6ac;">thaiveterans.mod.go.th</a></p>
+</footer>
+
+<script>
+    const audio = document.getElementById('bgMusic');
+    const playBtn = document.getElementById('playPauseBtn');
+
+    function startSite() {
+        audio.play();
+        document.getElementById('musicBar').style.display = 'flex';
+        document.getElementById('overlay').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('overlay').style.display = 'none';
+        }, 500);
+    }
+
+    function togglePlay() {
+        if (audio.paused) {
+            audio.play();
+            playBtn.innerHTML = "⏸";
+        } else {
+            audio.pause();
+            playBtn.innerHTML = "▶";
+        }
+    }
+
+    function changeVolume(val) {
+        audio.volume = val;
+    }
+</script>
+
+</body>
+</html>
